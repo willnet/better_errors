@@ -1,0 +1,24 @@
+name: Rails 4.2 experiment
+on:
+  push:
+    branches: [ "ci/rails42-experiment" ]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: [ '2.2', '2.3', '2.4' ]
+        gemfile: [ rails42, rails42_boc, rails42_haml ]
+        rubygems: [ default, '2.7.11' ]
+    env:
+      BUNDLE_GEMFILE: gemfiles/${{ matrix.gemfile }}.gemfile
+    steps:
+    - uses: actions/checkout@v7
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ matrix.ruby }}
+        rubygems: ${{ matrix.rubygems }}
+        bundler: '1'
+        bundler-cache: true
+    - run: bundle exec rspec -f doc --color
